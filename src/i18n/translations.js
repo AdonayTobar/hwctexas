@@ -313,6 +313,8 @@ export const translations = {
         'err.archivarRep': '❌ Error al archivar el reporte',
         'rep.eliminarTitle': 'Eliminar reporte',
         'rep.buscarPh': '🔍 Buscar por propiedad, notas, autor o estado...',
+        'prop.fMapLink': 'Link de Google Maps o Coordenadas',
+        'prop.fMapLinkPh': 'Ej: 13.836828, -88.889897 o 13°50\'13.5"N 88°53\'25.2"W',
 
     },
     en: {
@@ -583,6 +585,8 @@ export const translations = {
         'err.archivarRep': '❌ Failed to archive report',
         'rep.eliminarTitle': 'Delete report',
         'rep.buscarPh': '🔍 Search by property, notes, author or status...',
+        'prop.fMapLink': 'Google Maps Link or Coordinates',
+        'prop.fMapLinkPh': 'e.g: 13.836828, -88.889897 or 13°50\'13.5"N 88°53\'25.2"W',
     }
 };
 

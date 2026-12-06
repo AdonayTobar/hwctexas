@@ -34,7 +34,8 @@ export default function PropertyForm({ profile, propertyId, navigate }) {
         visitasMes: p?.visitasMes || '',
         gate: p?.gate || '',
         dump: p?.dump || '',
-        notas: p?.notas || ''
+        notas: p?.notas || '',
+        map_link: p?.map_link || ''
     });
 
     const [fechasInput, setFechasInput] = useState((p?.diasMensualFechas || []).join(', '));
@@ -73,7 +74,7 @@ export default function PropertyForm({ profile, propertyId, navigate }) {
         try {
             const newId = await guardarPropiedad(form, propertyId);
             showToast(t('toast.propGuardada'));
-            navigate('propiedad_detalle', newId || propertyId);
+            navigate('propiedad_detalle', newId || propertyId, true);
         } catch (err) {
             console.error(err);
             showToast(t('err.guardarProp'));
@@ -273,6 +274,22 @@ export default function PropertyForm({ profile, propertyId, navigate }) {
                         <label className="lbl">{t('prop.fDump')}</label>
                         <input name="dump" value={form.dump} onChange={handleChange} className="inp" />
                     </div>
+                </div>
+                <div className="grid sm:grid-cols-2 gap-4">
+                    <div>
+                        <label className="lbl">{t('prop.fGate')}</label>
+                        <input name="gate" value={form.gate} onChange={handleChange} className="inp" />
+                    </div>
+                    <div>
+                        <label className="lbl">{t('prop.fDump')}</label>
+                        <input name="dump" value={form.dump} onChange={handleChange} className="inp" />
+                    </div>
+                </div>
+
+                {/* NUEVO CAMPO DE MAPA */}
+                <div>
+                    <label className="lbl">{t('prop.fMapLink')}</label>
+                    <input name="map_link" value={form.map_link} onChange={handleChange} placeholder={t('prop.fMapLinkPh')} className="inp" />
                 </div>
 
                 <div>

@@ -104,10 +104,14 @@ function AppContent() {
   if (!session) return <Login />;
 
   // Navegación que guarda el historial en el navegador
-  const navigate = (view, param = null) => {
+  const navigate = (view, param = null, replace = false) => {
     setCurrentView(view);
     setCurrentParam(param);
-    window.history.pushState({ view, param }, '');
+    if (replace) {
+      window.history.replaceState({ view, param }, '');
+    } else {
+      window.history.pushState({ view, param }, '');
+    }
     window.scrollTo(0, 0);
   };
 

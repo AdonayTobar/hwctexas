@@ -47,7 +47,7 @@ export function DataProvider({ children }) {
             contratista: p.contractor, dias: p.days, frecuenciaTipo: p.frequency_type,
             diasMensual: p.days_monthly || [], diasMensualFechas: p.days_monthly_dates || [],
             ciclo: p.cycle, pattern: p.pattern, costoTipo: p.cost_type, costoMonto: p.cost_amount,
-            visitasMes: p.visits_month, estado: p.status, fecha: p.fecha, gate: p.gate, dump: p.dump, notas: p.notas
+            visitasMes: p.visits_month, estado: p.status, fecha: p.fecha, gate: p.gate, dump: p.dump, notas: p.notas, map_link: p.map_link || ''
         }));
         setProps(propsMapped);
 
@@ -110,7 +110,7 @@ export function DataProvider({ children }) {
             days_monthly: data.diasMensual || [], days_monthly_dates: data.diasMensualFechas || [],
             cycle: data.ciclo || '', pattern: data.pattern || '', cost_type: data.costoTipo,
             cost_amount: Number(data.costoMonto) || 0, visits_month: Number(data.visitasMes) || 0,
-            status: data.estado, fecha: data.fecha || fechaISO(new Date()), gate: data.gate, dump: data.dump, notas: data.notas
+            status: data.estado, fecha: data.fecha || fechaISO(new Date()), gate: data.gate, dump: data.dump, notas: data.notas, map_link: data.map_link || ''
         };
         if (propId) {
             const { error } = await supabase.from('properties').update(payload).eq('id', propId);

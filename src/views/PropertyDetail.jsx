@@ -25,6 +25,52 @@ const PALETA = {
     'Verde': { chip: 'bg-emerald-100 text-emerald-800', dot: 'bg-emerald-500' }
 };
 
+// Función para convertir Grados, Minutos, Segundos (DMS) a Decimales
+const dmsToDecimal = (deg, min, sec, dir) => {
+    let decimal = parseFloat(deg) + (parseFloat(min) / 60) + (parseFloat(sec) / 3600);
+    if (dir.toUpperCase() === 'S' || dir.toUpperCase() === 'W') {
+        decimal = -decimal;
+    }
+    return decimal;
+};
+
+// Función principal para extraer coordenadas de Links o Texto
+const extractCoords = (input) => {
+    if (!input) return null;
+
+    // 1. Intentar extraer de un Link de Google Maps (ej: @29.76,-95.36)
+    const urlMatch1 = input.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/);
+    if (urlMatch1) return { lat: parseFloat(urlMatch1[1]), lon: parseFloat(urlMatch1[2]) };
+
+    const urlMatch2 = input.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/);
+    if (urlMatch2) return { lat: parseFloat(urlMatch2[1]), lon: parseFloat(urlMatch2[2]) };
+
+    // 2. Intentar extraer Coordenadas Decimales directas (ej: 13.836828, -88.889897)
+    const decimalMatch = input.match(/(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)/);
+    if (decimalMatch) return { lat: parseFloat(decimalMatch[1]), lon: parseFloat(decimalMatch[2]) };
+
+    // 3. Intentar extraer Grados, Minutos, Segundos (ej: 13°50'13.5"N 88°53'25.2"W)
+    const dmsRegex = /(\d+)°(\d+)'([\d\.]+)"([NS])\s+(\d+)°(\d+)'([\d\.]+)"([EW])/i;
+    const dmsMatch = input.match(dmsRegex);
+    if (dmsMatch) {
+        const lat = dmsToDecimal(dmsMatch[1], dmsMatch[2], dmsMatch[3], dmsMatch[4]);
+        const lon = dmsToDecimal(dmsMatch[5], dmsMatch[6], dmsMatch[7], dmsMatch[8]);
+        return { lat, lon };
+    }
+
+    return null; // Si no reconoce ningún formato
+};
+
+// Función para saber si el texto es un link
+const isUrl = (text) => {
+    try {
+        new URL(text);
+        return true;
+    } catch (e) {
+        return false;
+    }
+};
+
 export default function PropertyDetail({ profile, propertyId, navigate }) {
     const { t, tf, td, locale } = useI18n();
     const { props, crews, jornadas, servicios, actualizarPropiedad } = useData();
@@ -201,6 +247,45 @@ export default function PropertyDetail({ profile, propertyId, navigate }) {
                     </div>
                 </div>
             </div>
+            {/* Mapa y Link de Dirección */}
+            {p.map_link && (
+                <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-4 sm:p-5 min-w-0">
+                    <div className="flex items-center justify-between mb-3 flex-wrap gap-2">
+                        <h3 className="font-extrabold text-sm">📍 Ubicación</h3>
+                        {isUrl(p.map_link) ? (
+                            <a href={p.map_link} target="_blank" rel="noopener noreferrer" className="text-xs font-bold text-sky-600 hover:underline bg-sky-50 px-3 py-1.5 rounded-lg shrink-0">
+                                Abrir en Maps ↗
+                            </a>
+                        ) : (
+                            <a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.map_link)}`} target="_blank" rel="noopener noreferrer" className="text-xs font-bold text-sky-600 hover:underline bg-sky-50 px-3 py-1.5 rounded-lg shrink-0">
+                                Abrir en Maps ↗
+                            </a>
+                        )}
+                    </div>
+
+                    {(() => {
+                        const coords = extractCoords(p.map_link);
+                        if (coords) {
+                            return (
+                                <iframe
+                                    title="Mapa de la propiedad"
+                                    width="100%"
+                                    height="300"
+                                    style={{ border: 0, borderRadius: '0.75rem' }}
+                                    src={`https://www.openstreetmap.org/export/embed.html?bbox=${coords.lon - 0.005}%2C${coords.lat - 0.005}%2C${coords.lon + 0.005}%2C${coords.lat + 0.005}&layer=mapnik&marker=${coords.lat}%2C${coords.lon}`}
+                                    loading="lazy"
+                                ></iframe>
+                            );
+                        } else {
+                            return (
+                                <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 text-center text-sm text-slate-400">
+                                    Formato no reconocido. Asegúrate de usar un link largo de Google Maps o coordenadas válidas (Ej: 13.836828, -88.889897).
+                                </div>
+                            );
+                        }
+                    })()}
+                </div>
+            )}
 
             {/* Programación y Próximos */}
             <div className="grid lg:grid-cols-2 gap-5">
