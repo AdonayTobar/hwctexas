@@ -5,6 +5,7 @@ import { useI18n } from '../i18n/LanguageContext';
 import { useToast } from '../context/ToastContext';
 import { calcMensual, fmtMon, fechaISO } from '../lib/helpers';
 import Breadcrumb from '../components/Breadcrumb';
+import PhotoUploader from '../components/PhotoUploader';
 
 const DIAS = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
 const SEM_FILAS = [
@@ -13,10 +14,16 @@ const SEM_FILAS = [
 
 export default function PropertyForm({ profile, propertyId, navigate }) {
     const { t, tf, td } = useI18n();
-    const { props, crews, guardarPropiedad } = useData();
+    const { props, crews, guardarPropiedad, propertyPhotos, setPropertyPhotos, eliminarFotoPropiedad } = useData();
     const { showToast } = useToast();
 
     const p = useMemo(() => props.find(x => x.id === propertyId), [props, propertyId]);
+
+    // Buscamos si ya hay una foto guardada para esta propiedad
+    const existingPhoto = useMemo(() =>
+        propertyPhotos.find(photo => photo.property_id === propertyId),
+        [propertyPhotos, propertyId]
+    );
 
     const [form, setForm] = useState({
         nombre: p?.nombre || '',
@@ -296,6 +303,36 @@ export default function PropertyForm({ profile, propertyId, navigate }) {
                     <label className="lbl">{t('comun.notas')}</label>
                     <textarea name="notas" rows="2" value={form.notas} onChange={handleChange} className="inp resize-none"></textarea>
                 </div>
+
+                <div>
+                    <label className="lbl">{t('comun.notas')}</label>
+                    <textarea name="notas" rows="2" value={form.notas} onChange={handleChange} className="inp resize-none"></textarea>
+                </div>
+
+                {/* SECCIÓN DE FOTOGRAFÍA */}
+                {propertyId ? (
+                    <PhotoUploader
+                        entityType="property"
+                        entityId={propertyId}
+                        existingPhoto={existingPhoto}
+                        onUploadSuccess={(photo) => {
+                            setPropertyPhotos(prev => {
+                                const filtered = prev.filter(p => p.property_id !== propertyId);
+                                return [...filtered, photo];
+                            });
+                        }}
+                        onDelete={() => {
+                            if (propertyId) {
+                                eliminarFotoPropiedad(propertyId);
+                            }
+                        }}
+                        label={t('prop.foto')}
+                    />
+                ) : (
+                    <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 text-center text-sm text-slate-400">
+                        📸 Guarda primero la propiedad para poder subir una fotografía.
+                    </div>
+                )}
 
                 <div className="flex justify-end gap-3 pt-2">
                     <button onClick={() => window.history.back()} className="px-5 py-2.5 rounded-xl border border-slate-200 font-semibold text-sm hover:bg-slate-50 transition">{t('comun.cancelar')}</button>

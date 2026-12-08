@@ -15,6 +15,7 @@ export function DataProvider({ children }) {
     const [leidos, setLeidos] = useState(() => {
         try { return JSON.parse(localStorage.getItem('hwc_leidos') || '[]'); } catch (e) { return []; }
     });
+    const [propertyPhotos, setPropertyPhotos] = useState([]);
 
     useEffect(() => {
         localStorage.setItem('hwc_leidos', JSON.stringify(leidos));
@@ -67,6 +68,18 @@ export function DataProvider({ children }) {
             notas: s.notas, por: s.por, ts: s.ts ? s.ts : Date.parse(s.created_at)
         }));
         setServicios(servsMapped);
+
+        // 5. FOTOS DE PROPIEDADES
+        const propertyPhotosData = await fetchAll('property_photos', '*');
+        const propertyPhotosMapped = (propertyPhotosData || []).map(p => ({
+            id: p.id,
+            property_id: p.property_id,
+            thumbnail_url: p.thumbnail_url,
+            original_url: p.original_url,
+            file_path: p.file_path,
+        }));
+        setPropertyPhotos(propertyPhotosMapped);
+
         setLoadingData(false);
     };
 
@@ -103,6 +116,15 @@ export function DataProvider({ children }) {
         // Lo quitamos de la memoria de React para que desaparezca de la vista al instante
         setServicios(prev => prev.filter(s => s.id !== servId));
     };
+
+    // Función para eliminar la foto de una propiedad
+    const eliminarFotoPropiedad = async (propId) => {
+        const { error } = await supabase.from('property_photos').delete().eq('property_id', propId);
+        if (error) throw error;
+        // Quitamos la foto del estado de React al instante
+        setPropertyPhotos(prev => prev.filter(p => p.property_id !== propId));
+    };
+
     const guardarPropiedad = async (data, propId) => {
         const payload = {
             name: data.nombre, service: data.servicio, city: data.ciudad, contractor: data.contratista,
@@ -246,7 +268,7 @@ export function DataProvider({ children }) {
             asignarCuadrillaPropiedad, asignarCuadrillaFecha,
             guardarCuadrilla, eliminarCuadrilla,
             jornadasVirtuales, setJornadasVirtuales,
-            leidos, esReporte, estaLeido, getPendientesRep, marcarLeido, marcarTodosLeidos, eliminarReporte
+            leidos, esReporte, estaLeido, getPendientesRep, marcarLeido, marcarTodosLeidos, eliminarReporte, propertyPhotos, setPropertyPhotos, eliminarFotoPropiedad,
         }}>
             {children}
         </DataContext.Provider>

@@ -315,6 +315,7 @@ export const translations = {
         'rep.buscarPh': '🔍 Buscar por propiedad, notas, autor o estado...',
         'prop.fMapLink': 'Link de Google Maps o Coordenadas',
         'prop.fMapLinkPh': 'Ej: 13.836828, -88.889897 o 13°50\'13.5"N 88°53\'25.2"W',
+        'prop.foto': 'Fotografía de la propiedad',
 
     },
     en: {
@@ -587,6 +588,7 @@ export const translations = {
         'rep.buscarPh': '🔍 Search by property, notes, author or status...',
         'prop.fMapLink': 'Google Maps Link or Coordinates',
         'prop.fMapLinkPh': 'e.g: 13.836828, -88.889897 or 13°50\'13.5"N 88°53\'25.2"W',
+        'prop.foto': 'Property photograph',
     }
 };
 

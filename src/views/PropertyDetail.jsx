@@ -12,6 +12,9 @@ import AssignCrewModal from '../components/AssignCrewModal';
 import DeletePropertyModal from '../components/DeletePropertyModal';
 import { useToast } from '../context/ToastContext';
 import Breadcrumb from '../components/Breadcrumb';
+import PhotoDisplay from '../components/PhotoDisplay';
+import PhotoModal from '../components/PhotoModal';
+import ConfirmModal from '../components/ConfirmModal';
 
 const PALETA = {
     'Azul': { chip: 'bg-sky-100 text-sky-800', dot: 'bg-sky-500' },
@@ -73,7 +76,7 @@ const isUrl = (text) => {
 
 export default function PropertyDetail({ profile, propertyId, navigate }) {
     const { t, tf, td, locale } = useI18n();
-    const { props, crews, jornadas, servicios, actualizarPropiedad } = useData();
+    const { props, crews, jornadas, servicios, actualizarPropiedad, propertyPhotos, eliminarFotoPropiedad } = useData();
     const { showToast } = useToast();
 
     const [calMes, setCalMes] = useState(new Date().getMonth());
@@ -87,12 +90,20 @@ export default function PropertyDetail({ profile, propertyId, navigate }) {
     const [showPosModal, setShowPosModal] = useState(false);
     const [showAssignModal, setShowAssignModal] = useState(false);
     const [showDelModal, setShowDelModal] = useState(false);
+    const [showPhotoModal, setShowPhotoModal] = useState(false);
+    const [showDelPhotoModal, setShowDelPhotoModal] = useState(false);
 
     // Estado para el mes del historial
     const [histMes, setHistMes] = useState(new Date().getMonth());
     const [histAno, setHistAno] = useState(new Date().getFullYear());
 
     const p = useMemo(() => props.find(x => x.id === propertyId), [props, propertyId]);
+
+    // Buscamos la foto principal de esta propiedad
+    const photo = useMemo(() =>
+        propertyPhotos.find(ph => ph.property_id === propertyId),
+        [propertyPhotos, propertyId]
+    );
 
     if (!p) {
         return (
@@ -247,6 +258,28 @@ export default function PropertyDetail({ profile, propertyId, navigate }) {
                     </div>
                 </div>
             </div>
+            {/* Fotografía de la propiedad */}
+            {photo && (
+                <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-4 sm:p-5 min-w-0">
+                    <div className="flex items-center justify-between mb-3">
+                        <h3 className="font-extrabold text-sm">📸 {t('prop.foto')}</h3>
+                        {esAdmin && (
+                            <button
+                                onClick={() => setShowDelPhotoModal(true)}
+                                className="text-xs font-bold text-rose-600 hover:text-rose-700 transition"
+                            >
+                                🗑️ Eliminar foto
+                            </button>
+                        )}
+                    </div>
+                    <PhotoDisplay
+                        photo={photo}
+                        size="original"
+                        className="w-full max-h-80 mx-auto cursor-pointer hover:opacity-90 transition"
+                        onClick={() => setShowPhotoModal(true)}
+                    />
+                </div>
+            )}
             {/* Mapa y Link de Dirección */}
             {p.map_link && (
                 <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-4 sm:p-5 min-w-0">
@@ -386,6 +419,28 @@ export default function PropertyDetail({ profile, propertyId, navigate }) {
             <SuspenderModal isOpen={showSuspModal} onClose={() => setShowSuspModal(false)} propId={p.id} profile={profile} />
             <AssignCrewModal isOpen={showAssignModal} onClose={() => setShowAssignModal(false)} propId={p.id} profile={profile} />
             <DeletePropertyModal isOpen={showDelModal} onClose={() => setShowDelModal(false)} propId={p.id} profile={profile} navigate={navigate} />
+            {/* Modal de foto en pantalla completa */}
+            {showPhotoModal && (
+                <PhotoModal
+                    photoUrl={photo?.original_url}
+                    onClose={() => setShowPhotoModal(false)}
+                />
+            )}
+            {/* Modal de confirmación para eliminar foto */}
+            <ConfirmModal
+                isOpen={showDelPhotoModal}
+                onClose={() => setShowDelPhotoModal(false)}
+                onConfirm={() => {
+                    eliminarFotoPropiedad(p.id);
+                    setShowDelPhotoModal(false);
+                }}
+                title="¿Eliminar fotografía?"
+                message="Esta acción no se puede deshacer. La foto se borrará permanentemente."
+                confirmText="Sí, eliminar"
+                cancelText="No, cancelar"
+            />
         </div>
+
+
     );
 }
